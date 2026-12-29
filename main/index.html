@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stamp P4X · 手机控制台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#1b2524;font:15px/1.55 system-ui,-apple-system,"PingFang SC",sans-serif}main{max-width:1170px;padding:30px 28px;margin:auto}header,.row,.pills,.controls,footer{display:flex;align-items:center;gap:10px}header,.row,footer{justify-content:space-between}header{margin-bottom:30px}h1,h2,p{margin:0}h1{letter-spacing:-1px;font-size:25px}h2{font-size:16px;font-weight:600}.brand{display:flex;align-items:center;gap:13px}.mark{background:#1c2826;color:#baff70;font:700 16px monospace;letter-spacing:-1px;display:grid;place-items:center;width:42px;height:42px;border-radius:13px}.pills{flex-wrap:wrap;gap:8px}.pill{background:#fff;border-radius:20px;padding:6px 12px;font-size:13px;border:1px solid #e3e7e0;white-space:nowrap}.pill:before{content:"";display:inline-block;background:#b2b8af;width:8px;height:8px;border-radius:9px;margin-right:7px}.pill[data-state=good]:before{background:#259b62}.pill[data-state=wait]:before{background:#d29822}.pill[data-state=bad]:before{background:#cf5449}.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px}section{min-width:0;border:1px solid #dde3db;border-radius:22px;background:#fff;padding:20px;display:flex;flex-direction:column;gap:16px}.stage{flex:1;position:relative;display:grid;place-items:center;min-height:365px;border-radius:14px;background:#152323;color:#bbc8c4;text-align:center;overflow:hidden}.stage img{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}.stage strong{color:white;display:block;font-size:19px;margin:13px 0 6px}.stage svg{width:56px;stroke:#baff70;stroke-width:1.7;fill:none}small,footer,details{font-size:13px;color:#63716d}#metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:3px}b{font-weight:600}#metrics b{font:600 15px/1.6 ui-monospace,monospace;display:block}#pad{min-height:220px;flex:1;display:grid;place-items:center;border-radius:14px;background:radial-gradient(#cdd5ce 1px,transparent 1.4px) 0 0/15px 15px,#f3f6f2;touch-action:none;user-select:none;cursor:crosshair;-webkit-user-select:none;-webkit-touch-callout:none;color:#455754;text-align:center}#pad span{background:#f3f6f2;padding:6px 10px;border-radius:7px}button{font:inherit;font-weight:550;padding:12px 5px;background:#f0f3ef;border-radius:12px;border:none;color:inherit;cursor:pointer;flex:1;touch-action:manipulation}button.primary{background:#1e332f;color:#fff}button:disabled{opacity:.44;cursor:default}button:enabled:active,button[aria-pressed=true]{color:#1a2a23;background:#baff70}button:focus-visible,summary:focus-visible{outline:2px solid #45a468}details{border-top:1px solid #e1e5dd;padding-top:14px}summary{cursor:pointer;font-weight:600;color:#40524a}details p{margin:8px 0 0}footer{padding:18px 3px;flex-wrap:wrap}#notice{color:#944024}[hidden]{display:none!important}
+@media(max-width:830px){main{padding:20px 14px}header{flex-wrap:wrap;margin-bottom:18px;gap:15px}.grid{grid-template-columns:1fr}section{padding:16px;gap:12px}.stage{min-height:0;aspect-ratio:1.52;flex:auto}#metrics b{font-size:13px}#metrics small{font-size:12px}#pad{min-height:180px}h1{font-size:22px}.pill{font-size:12px}.stage strong{font-size:17px}.stage p{font-size:13px}.stage svg{width:44px}}
+#route{display:flex;align-items:center;gap:12px;margin-bottom:16px;background:#e6ede6;border-radius:14px;padding:11px 16px;flex-wrap:wrap}#routeName{font-weight:650}#routeInfo{flex:1;min-width:155px}#latency{font:600 13px ui-monospace,monospace}#direct,#owner{flex:none;padding:9px 16px;background:#1e332f;color:white;font-size:14px;border-radius:10px;text-decoration:none}#gate{margin:10vh auto;max-width:480px;align-items:flex-start}#gate h2{font-size:22px}#gate p{color:#455754}#gate a{margin-top:4px}
+@media(max-width:600px){#route{gap:8px;padding:12px}#routeInfo{order:4;flex-basis:100%}#direct{margin-left:auto}#latency{font-size:12px}#routeName{font-size:14px}#direct{padding:8px 11px}}
+#frame{user-select:none;-webkit-user-drag:none;touch-action:manipulation;-webkit-touch-callout:none}
+#frame.canTap{cursor:crosshair}
+#tapStatus{min-height:20px;text-align:center;font-size:13px;color:#396153;margin:-6px 0;overflow-wrap:anywhere}
+#target{position:absolute;width:23px;height:23px;transform:translate(-50%,-50%);outline:1px solid #183627;box-shadow:0 0 0 4px #ffffff70;border:2px solid #baff70;border-radius:50%;pointer-events:none}
+#target:after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:4px;height:4px;border-radius:50%;background:#baff70;box-shadow:0 0 1px 1px #123}
+#touchRow{flex-wrap:wrap;gap:8px}#touchInfo{font-size:13px;flex:1;min-width:140px}#probe,#pair,#turn{flex:none;border-radius:9px;padding:9px 12px;font-size:13px}
+#turn{background:#f3f6f2;border:1px solid #d5dfda;color:inherit}#probe{background:#cfff91}#probe:disabled{background:#eef3ed}
+#probeInfo{background:#f5f7f4;padding:10px 12px;border-radius:12px;font-size:13px;overflow-wrap:anywhere}#probeInfo p{margin:6px 0}#probeAddr{user-select:all}
+#pills{flex-wrap:wrap}#touch[data-state=good]{background:#e4f7da}
+@media(max-width:600px){#pills{gap:5px}.stage:has(img:not([hidden])){aspect-ratio:1.05}}
+#probeLog{border-radius:12px;padding:12px 14px;background:#eff5ed;color:#264b34;font-size:14px}
+#probeLog[data-state="paused"]{background:#fff3dc;color:#69400e}
+#probeLog progress{display:block;width:100%;height:8px;accent-color:#467753;margin:9px 0}
+@media(min-width:831px){.grid>section:first-child{align-self:start;position:sticky;top:12px}.stage{height:clamp(365px,calc(100dvh - 312px),860px);flex:none}}
+#probeLog small{display:block;line-height:1.45;color:inherit}
+</style>
+<main>
+<header>
+ <div class="brand"><div class="mark">P4</div><h1>手机控制台</h1></div>
+ <div id="pills" class="pills"><span id="cast" class="pill">AirPlay</span><span id="touch" class="pill">触摸</span><span id="ble" class="pill">蓝牙鼠标</span></div>
+</header>
+<div id="route">
+ <span id="routeName">EspHub</span><small id="routeInfo">同一 Wi-Fi 下可直连。仅在可信网络上使用，局域网连接未加密。</small>
+ <span id="latency"></span><button id="direct" type="button">局域网直连</button>
+</div>
+<section id="gate" hidden>
+ <h2 id="reason"></h2><p>在已登录的 EspHub 控制台点击「局域网直连」，即可在这台设备上临时查看画面、操作手机。</p>
+ <a id="owner" rel="noreferrer">打开 EspHub 设备列表</a>
+</section>
+<div id="content" class="grid">
+<section>
+ <div class="row"><h2>屏幕镜像</h2><small id="age">Stamp P4X</small></div>
+ <div class="stage">
+  <div id="empty">
+   <svg viewBox="0 0 48 42" aria-hidden="true"><rect x="3" y="4" width="42" height="28" rx="4"/><path d="M14 39h20L24 27z" fill="#baff70" stroke="#152323" stroke-width="3"/></svg>
+   <strong id="hint">正在连接板子</strong><p id="explain">请保持当前页面打开</p>
+  </div>
+  <img id="frame" alt="iPhone 屏幕镜像，点击画面操作手机" draggable="false" hidden>
+  <span id="target" hidden></span>
+ </div>
+ <div id="tapStatus" role="status"></div>
+ <div id="metrics">
+   <div><small>实际分辨率</small><b id="size">—</b></div><div><small>收 / 解 fps</small><b id="fps">—</b></div>
+   <div><small>解码耗时</small><b id="decode">—</b></div><div><small>排队 / 丢帧</small><b id="loss">—</b></div>
+ </div>
+</section>
+<section>
+ <div id="touchRow" class="row"><h2>绝对触摸</h2><select id="turn" aria-label="横屏方向" hidden><option value="">选择充电口方向</option><option value="90">充电口朝右</option><option value="270">充电口朝左</option></select><button id="probe" disabled>测试 100 点</button></div>
+ <div id="probeLog" hidden role="status"><b id="probeTitle"></b><progress id="progress" max="100" value="0"></progress><small id="probeDetail"></small></div>
+ <div id="touchInfo">正在检查触摸通道</div>
+ <details id="probeInfo"><summary>如何测落点或重新配对</summary>
+  <p><span id="probeIntro"></span><strong id="probeAddr"></strong>。iPhone 请保持竖屏，网页缩放 100%。在电脑看到彩条后点「测试 100 点」。请保持两个页面在前台。Esc 暂停，点「继续测试」可接着测。刷新手机测试页会清空进度。</p>
+  <p>若只有鼠标就绪，在 iPhone 蓝牙设置中忽略 Stamp Mouse，再点下方按钮并在 60 秒内重新配对。</p>
+  <button id="pair">允许替换旧配对</button> <small id="pairInfo"></small>
+ </details>
+ <div class="row"><h2>备用触控板</h2><small id="count">Stamp Mouse</small></div>
+ <div id="pad"><span id="guide">等待蓝牙配对</span></div>
+ <div class="controls"><button id="left" class="primary" disabled>左键</button><button id="right" disabled>右键</button><button id="drag" aria-pressed="false" disabled>拖动</button></div>
+ <div class="controls"><button id="up" disabled>↑ 向上滚动</button><button id="down" disabled>↓ 向下滚动</button></div>
+ <details open id="help"><summary>如何连接 iPhone</summary>
+ <p>1. iPhone「设置 → 辅助功能 → 缩放」打开，保持 1×。若画面放大，用三指轻点两下还原，保留开关开启。</p>
+ <p>2. 在「设置 → 蓝牙」连接 <b>Stamp Mouse</b>，屏幕镜像选 <b>Stamp P4X</b>。请确认投屏和蓝牙来自同一手机。</p>
+ <p>3. 直接点手机画面。若想使用备用触控板，另开「辅助触控」。投屏时手机可能静音，板子不播放声音。</p>
+ </details>
+</section>
+</div>
+<footer id="bottom"><span id="stats">P4X + C6</span><span id="notice" role="status"></span><span>停止屏幕镜像后清除预览</span></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), set=(id,t)=>$(id).textContent=t;
+const states={idle:'等待投屏',connected:'正在协商',streaming:'已投屏',starting:'正在启动',error:'启动异常',advertising:'等待配对',ready:'已就绪',pairing:'配对中',subscribing:'正在连接',offline:'离线'};
+let live=false,drag=false,seq=-1,url='',epoch=0,busy=false,queue=[],gesture=null;
+const direct=location.protocol==='http:';
+let session='',socket=null,wsReady=false,inFlight=0,readyMouse=false,closed=false;
+let lastPing=0,expiresTimer,frameTimer;
+const validKey=k=>typeof k==='string'&&/^[0-9a-f]{32}$/.test(k);
+const cloudURL='https://app.esphub.ai/devices';
+function lockPanel(reason) {
+ closed=true;session='';wsReady=false;epoch++;
+ clearTimeout(expiresTimer);
+ if(socket)socket.close();
+ clear();controls(false);
+ $('content').hidden=true;$('gate').hidden=false;$('route').hidden=true;
+ $('pills').hidden=true;$('bottom').hidden=true;
+ set('reason',reason);$('owner').href=cloudURL;
+}
+async function grant(){
+ const b=$('direct');b.disabled=true;
+ try{
+  const r=await get('/api/lan',{method:'POST',headers:{'X-Stamp-LAN':'1'}},8000);
+  const {ip,ticket}=await r.json();
+  if(!validKey(ticket)||typeof ip!=='string'||!/^\d{1,3}(\.\d{1,3}){3}$/.test(ip)||
+     !ip.split('.').every(n=>String(+n)===n&&+n<=255))throw Error();
+  location.replace('http://'+ip+'/#'+ticket);
+ }catch(e){note('直连授权失败，请确认已登录 EspHub 并刷新重试。');b.disabled=false}
+}
+async function leave(){
+ const ending=get('/api/leave',{method:'POST'},2200);
+ lockPanel('直连已在此页面结束');
+ try{await ending;set('reason','已结束本次直连')}
+ catch(e){set('reason','本页已关闭，板端授权最迟在 30 分钟后失效')}
+}
+function pump(){
+ frameTimer=0;
+ if(!live||!wsReady||socket.readyState!==WebSocket.OPEN||!queue.length||inFlight>=4)return;
+ const cmd=queue.shift();
+ socket.send(Uint8Array.of(cmd.dx||0,cmd.dy||0,cmd.wheel||0,cmd.buttons||0,cmd.click||0));
+ inFlight++;
+ if(queue.length) scheduleInput();
+}
+function scheduleInput(){
+ if(!frameTimer&&inFlight<4)frameTimer=requestAnimationFrame(pump);
+}
+function startInput(){
+ socket=new WebSocket('ws://'+location.hostname+':8081/input');
+ socket.onopen=()=>{if(!closed)socket.send(session)};
+ socket.onmessage=e=>{
+  if(closed)return;
+  if(e.data==='ready'){
+   wsReady=true;controls(readyMouse);ping();
+  }else if(e.data==='pong'){
+   set('latency',Math.round(performance.now()-lastPing)+' ms 往返');lastPing=0;
+  }else if(e.data==='ok'||e.data==='failed'){
+   inFlight=Math.max(0,inFlight-1);
+   if(e.data==='failed'){queue=[];note('蓝牙未确认鼠标动作，请检查配对。')}
+   else note('');
+   if(queue.length)scheduleInput();
+  }
+ };
+ socket.onclose=()=>{if(!closed)lockPanel('鼠标连接已断开，请重新授权')};
+}
+function ping(){
+ if(!wsReady||lastPing||socket.readyState!==WebSocket.OPEN)return;
+ lastPing=performance.now();socket.send('ping');
+}
+async function start(){
+ if(!direct){$('direct').onclick=grant;poll();return}
+ const ticket=location.hash.slice(1);
+ history.replaceState(null,'',location.pathname);
+ if(!validKey(ticket)){lockPanel('需要临时授权');return}
+ $('direct').hidden=true;
+ try{
+  const r=await get('/api/claim',{method:'POST',headers:{'X-Stamp-Ticket':ticket}});
+  const data=await r.json();
+  if(!validKey(data.session))throw Error();
+  session=data.session;
+  expiresTimer=setTimeout(()=>lockPanel('直连授权已过期'),1800000);
+  $('direct').hidden=false;$('direct').onclick=leave;
+  set('direct','结束直连');set('routeName','局域网直连');
+  set('routeInfo',location.hostname+' · 30 分钟有效');
+  set('latency','连接鼠标中…');
+  startInput();setInterval(ping,2000);poll();
+ }catch(e){lockPanel('授权无效或已过期')}
+}
+
+function badge(id,s){
+ const b=$(id);b.dataset.state=['streaming','ready'].includes(s)?'good':['error','offline'].includes(s)?'bad':'wait';
+ set(id,(id==='ble'?'鼠标 · ':'AirPlay · ')+(states[s]||s));
+}
+function controls(ready){
+ live=ready;
+ document.querySelectorAll('.controls button').forEach(b=>b.disabled=!live||!!aim);
+ if(!live){queue=[];gesture=null;drag=false}
+ reflectTap();
+ $('drag').setAttribute('aria-pressed',String(drag));
+ set('guide',!live?'等待蓝牙配对':drag?'按住滑动以拖动':'滑动移动指针 · 轻点左键');
+}
+function clear(){
+ stopProbe('投屏画面已中断');down=null;shown=null;reflectTap();
+ if(url)URL.revokeObjectURL(url);url='';seq=-1;
+ $('frame').removeAttribute('src');$('frame').hidden=true;$('empty').hidden=false;
+}
+function note(t){set('notice',t)}
+async function get(path,opts={},ms=4000){
+ const headers={...opts.headers};
+ if(direct&&session)headers['X-Stamp-Session']=session;
+ const r=await fetch(path,{cache:'no-store',redirect:'error',credentials:direct?'omit':'same-origin',signal:AbortSignal.timeout(ms),...opts,headers});
+ if(direct&&session&&r.status===403)lockPanel('直连授权已失效');
+ if(!r.ok){const e=Error('HTTP '+r.status);e.response=r;throw e}return r;
+}
+let helpClosed=false;
+async function poll(){
+ const token=epoch;
+ try{
+  if(closed||document.hidden)return;
+  const s=await(await get('/api/status')).json();
+  if(token!==epoch||closed)return;
+  if(touch!==s.touch){down=null;stopProbe('蓝牙连接已变化')}
+  touch=s.touch||0;
+  $('touch').dataset.state=touch?'good':'wait';
+  set('touch',touch?'触摸 · 已就绪':'触摸 · 未连接');
+  set('touchInfo',touch?'请打开 iPhone「辅助功能 → 缩放」并保持 1×。点按画面会直接发送触点。':
+     s.ble==='ready'?'鼠标已连接，触摸尚未订阅。请展开下方说明重新配对。':'请连接 Stamp Mouse，并在 iPhone 打开「辅助功能 → 缩放」，保持 1×。');
+  s.checked=performance.now();
+  const streaming=s.cast==='streaming';
+  badge('cast',s.cast);badge('ble',s.ble);readyMouse=s.ble==='ready';controls(readyMouse&&(!direct||wsReady));
+  if((live||touch)&&streaming&&!helpClosed){$('help').open=false;helpClosed=true}
+  set('count',live?'已发送 '+s.reports+' 份报告':'Stamp Mouse');
+  set('size',streaming&&s.width?s.width+'×'+s.height:'—');
+  set('fps',streaming?(s.input10/10).toFixed(1)+' / '+(s.output10/10).toFixed(1):'—');
+  set('decode',streaming?s.decode_ms+' ms':'—');set('loss',s.queue+' / '+s.lost);
+  set('age',streaming&&s.age_ms>=0?'板端画面 '+(s.age_ms/1000).toFixed(1)+' 秒前':'Stamp P4X');
+  set('stats',!streaming&&s.info!==undefined?'局域网测试 '+s.checks+' 次 · 设备信息查询 '+s.info+' 次 · 投屏协商请求 '+s.setup+' 次':
+    '已收 '+s.rx+' 帧 · 解码 '+s.decoded+' 帧 · 错误 '+s.errors+' · 缓冲延时 '+s.delay_ms+' ms');
+  set('hint',streaming?'等待可显示的画面':s.cast==='error'?'接收端初始化失败':s.cast==='starting'?'接收端自测中':'等待 iPhone 投屏');
+  set('explain',streaming?'已收到 '+s.rx+' 帧，解码 '+s.decoded+' 帧':'控制中心 → 屏幕镜像 → Stamp P4X');
+  if(!streaming||!s.bytes)clear();
+  else if(shown&&seq===s.seq&&shown.seq===seq&&shown.stream===s.stream&&shown.width===s.width&&shown.height===s.height){shown=s;reflectTap()}
+  else if(seq===s.seq&&shown)clear();
+  else if(seq!==s.seq){
+   const r=await get('/snapshot.jpg',{},6500);
+   if(r.status===204){clear();return}
+   const tag=r.headers.get('X-Stamp-Frame');
+   if(tag){
+    const [generation,frame]=tag.split('-').map(Number);
+    if(generation!==s.stream||!Number.isInteger(frame)||frame<s.seq){clear();return}
+    s.seq=frame;
+   }
+   const data=await r.blob();
+   if(token!==epoch||closed)return;
+   if(data.type!=='image/jpeg')throw Error('format');
+   const next=URL.createObjectURL(data),old=url;
+   mirror.onload=()=>{
+    if(url!==next||token!==epoch||closed)return;
+    if(shown&&(shown.stream!==s.stream||shown.width!==s.width||shown.height!==s.height)){
+     down=null;stopProbe();$('turn').value='';
+    }
+    shown=s;reflectTap();
+   };
+   $('frame').src=next;url=next;seq=s.seq;$('frame').hidden=false;$('empty').hidden=true;
+   if(old)URL.revokeObjectURL(old);
+  }
+ }catch(e){
+  if(closed||token!==epoch)return;
+  readyMouse=false;clear();controls(false);badge('cast','offline');badge('ble','offline');
+  set('hint','控制台连接中断');set('explain','正在重新获取状态');set('age','—');
+ }finally{if(!closed)setTimeout(poll,document.hidden?1500:direct?(seq<0?450:85):seq<0?900:220)}
+}
+document.addEventListener('visibilitychange',()=>{epoch++;readyMouse=false;clear();controls(false)});
+$('frame').onerror=()=>{clear();set('hint','暂时无法显示画面')};
+function push(cmd){
+ if(!live||aim)return;
+ const last=queue.at(-1);
+ if(cmd.dx!==undefined&&last?.dx!==undefined&&cmd.buttons===last.buttons&&(!direct||(Math.abs(last.dx+cmd.dx)<=127&&Math.abs(last.dy+cmd.dy)<=127))){
+  last.dx=Math.max(-127,Math.min(127,last.dx+cmd.dx));last.dy=Math.max(-127,Math.min(127,last.dy+cmd.dy));
+ }else if(queue.length<(direct?8:4)||cmd.buttons===0&&cmd.dx===undefined)queue.push(cmd);
+ if(direct)scheduleInput();else send();
+}
+async function send(){
+ if(!live||busy||!queue.length)return;
+ busy=true;
+ try{
+  const r=await get('/api/mouse',{method:'POST',headers:{'Content-Type':'application/json','X-Stamp-Mouse':'1'},body:JSON.stringify(queue.shift())},1800);
+  if(!(await r.json()).ok)throw Error();note('');
+ }catch(e){queue=[];note('未确认鼠标动作，请检查连接。')}
+ finally{busy=false;send()}
+}
+$('left').onclick=()=>push({click:1});$('right').onclick=()=>push({click:2});
+$('up').onclick=()=>push({wheel:2});$('down').onclick=()=>push({wheel:-2});
+$('drag').onclick=()=>{drag=!drag;controls(live)};
+const pad=$('pad');pad.oncontextmenu=e=>e.preventDefault();
+pad.onpointerdown=e=>{
+ if(!live||aim||gesture||!e.isPrimary||e.button!==0)return;
+ pad.setPointerCapture(e.pointerId);
+ gesture={x:e.clientX,y:e.clientY,t:Date.now(),id:e.pointerId,moved:0,drag};
+ if(drag)push({buttons:1});
+};
+pad.onpointermove=e=>{
+ const g=gesture;if(!g||e.pointerId!==g.id)return;
+ let x=e.clientX-g.x,y=e.clientY-g.y;
+ g.moved+=Math.abs(x)+Math.abs(y);g.x=e.clientX;g.y=e.clientY;
+ const diff=v=>Math.min(127,Math.max(-127,Math.round(v*1.2)));
+ if(g.moved>3)push({dx:diff(x),dy:diff(y),buttons:g.drag?1:0});
+};
+pad.onpointerup=pad.onpointercancel=pad.onlostpointercapture=e=>{
+ const g=gesture;if(!g||e.pointerId!==g.id)return;
+ gesture=null;
+ if(g.drag){push({buttons:0});drag=false;controls(live)}
+ else if(e.type==='pointerup'&&g.moved<=3&&Date.now()-g.t<350)push({click:1});
+};
+pad.onwheel=e=>{if(live){e.preventDefault();push({wheel:-Math.sign(e.deltaY)})}};
+// A tap is one board command. No cursor search, pre-move or automatic retry.
+const mirror=$('frame'),pin=$('target'),turn=$('turn'),test=$('probe');
+let shown=null,down=null,aim=false,touch=0,feedbackUntil=0,run=null,checkpoint=null;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+set('probeIntro',direct?'用投屏的 iPhone 在 Safari 打开 ':'先点「局域网直连」，再用投屏的 iPhone 在 Safari 打开这里显示的测试地址');
+set('probeAddr',direct?'http://'+location.hostname+'/probe':'');
+$('pair').onclick=async()=>{
+ if(!confirm('确认已在自己的 iPhone 上忽略 Stamp Mouse？接下来 60 秒内允许用一次新的配对请求替换该手机的旧配对记录。'))return;
+ try{
+  await get('/api/pair',{method:'POST',headers:{'X-Stamp-Pair':'replace-once'}});
+  set('pairInfo','请在 60 秒内重新配对');
+ }catch{set('pairInfo','未确认配对窗口，请检查连接')}
+};
+function tellTap(text,hold=2000){set('tapStatus',text);feedbackUntil=performance.now()+hold}
+function stopProbe(reason='手动暂停'){if(run&&!run.cancel)run.cancel=reason}
+function available(){
+ return !closed&&!document.hidden&&touch&&shown&&shown.touch===touch&&(!direct||wsReady)&&
+   !mirror.hidden&&mirror.complete&&mirror.naturalWidth&&
+   mirror.naturalHeight===shown.height&&mirror.naturalWidth===shown.width+(shown.width*shown.height%8?2:0)&&
+   !drag&&!gesture&&!busy&&!inFlight&&!queue.length&&shown.width!==shown.height;
+}
+function reflectTap(){
+ const wide=shown&&shown.width>shown.height;
+ if(!wide)turn.value='';
+ turn.hidden=!wide;turn.disabled=!!aim;
+ test.disabled=!run&&!!(aim||!touch||!shown||wide||drag);
+ test.textContent=run?'暂停测试':checkpoint?'继续测试':'测试 100 点';
+ mirror.classList.toggle('canTap',!!available()&&!aim&&(!wide||!!turn.value));
+ if(!aim&&performance.now()>=feedbackUntil){
+  set('tapStatus',!shown?'':!touch?'触摸未就绪，请检查蓝牙配对':drag?'关闭拖动后可点按':
+    wide&&!turn.value?'请在「绝对触摸」选择充电口方向':'在手机画面上轻点即可操作');
+ }
+}
+turn.onchange=()=>{down=null;reflectTap()};
+function insideImage(e){
+ const r=mirror.getBoundingClientRect(),w=mirror.naturalWidth,h=mirror.naturalHeight;
+ const scale=Math.min(r.width/w,r.height/h);
+ if(!scale||!Number.isFinite(scale))return null;
+ const left=e.clientX-r.left,top=e.clientY-r.top;
+ const x=(left-(r.width-w*scale)/2)/scale,y=(top-(r.height-h*scale)/2)/scale;
+ if(x<0||y<0||x>=shown.width||y>=shown.height)return null;
+ return {x:Math.round(x*10000/shown.width),y:Math.round(y*10000/shown.height),left,top};
+}
+async function postTap(s,x,y,rotation){
+ const {width,height,stream,seq,reports,touch,tick}=s;
+ const r=await get('/api/tap',{method:'POST',headers:{'Content-Type':'application/json','X-Stamp-Touch':'1'},
+    body:JSON.stringify({width,height,stream,seq,reports,touch,tick,x,y,rotation})},direct?2200:4500);
+ const result=await r.json();
+ if(!result.ok||result.reports!==reports+3)throw Error();
+ return result.reports;
+}
+async function single(p){
+ const s=shown,rotation=Number(turn.value);
+ aim=true;controls(live);
+ pin.style.left=p.left+'px';pin.style.top=p.top+'px';pin.hidden=false;
+ tellTap('正在发送…');
+ try{
+  await postTap(s,p.x,p.y,rotation);
+  tellTap('触摸已发送 · '+p.x+' / '+p.y,1000);
+ }catch(e){
+  tellTap(e.message==='HTTP 409'?'连接或画面已变化，未点按':'未确认结果，请查看手机',3500);
+ }finally{pin.hidden=true;aim=false;controls(live)}
+}
+mirror.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0||aim||!available()||(!turn.hidden&&!turn.value))return;
+ if(!insideImage(e))return;
+ e.preventDefault();mirror.setPointerCapture(e.pointerId);
+ down={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),s:shown};
+};
+mirror.onpointermove=e=>{
+ if(down&&down.id===e.pointerId&&Math.hypot(down.x-e.clientX,down.y-e.clientY)>8)down=null;
+};
+mirror.onpointercancel=()=>{down=null};
+mirror.onpointerup=e=>{
+ const d=down;down=null;
+ if(!d||d.id!==e.pointerId||performance.now()-d.t>550||aim||!available()||
+    d.s.stream!==shown.stream||d.s.width!==shown.width||d.s.height!==shown.height||
+    d.s.touch!==touch||d.s.reports!==shown.reports||shown.seq-d.s.seq>2||
+    Math.hypot(d.x-e.clientX,d.y-e.clientY)>8)return;
+ const p=insideImage(e);
+ if(p)single(p);
+};
+// Safari changes the first stripe only after a trusted release. The other
+// stripe identifies the page. Neither is an authorization credential.
+const reader=document.createElement('canvas');
+const ctx=reader.getContext('2d',{willReadFrequently:true});
+function readMark(){
+ const w=shown.width,h=shown.height;
+ if(w<196||h<=w||!mirror.complete||!mirror.naturalWidth)return null;
+ if(reader.width!==w||reader.height!==h){reader.width=w;reader.height=h}
+ ctx.drawImage(mirror,0,0);
+ const top=Math.floor(h*.22);
+ const pixels=ctx.getImageData(0,top,w,Math.floor(h*.56)).data;
+ let last='',rows=0,code=-1,codeAt=-1;
+ for(let y=0;y<Math.floor(h*.56);y+=3){
+  let bits='';
+  for(let i=0;i<28;i++){
+   const j=(y*w+Math.floor((i+.5)*w/28))*4;
+   let vote=0;
+   for(let k=j-4;k<=j+4;k+=4){
+    const diff=pixels[k+1]-pixels[k];
+    if(pixels[k+2]>=125&&Math.abs(diff)>=85)vote+=Math.sign(diff);
+   }
+   if(Math.abs(vote)<2)break;
+   bits+=vote>0?'1':'0';
+  }
+  if(bits.length!==28){rows=0;continue}
+  rows=last===bits?rows+1:1;last=bits;
+  if(rows<2)continue;
+  if(bits.startsWith('1011001')&&bits.endsWith('0011010')){
+   const a=parseInt(bits.slice(7,14),2),b=parseInt(bits.slice(14,21),2);
+   if(a<=101&&(a^b)===127){code=a;codeAt=y}
+  }else if(code>=0&&y-codeAt<h*.085&&bits.startsWith('0110')){
+   const id=parseInt(bits.slice(4,16),2),check=parseInt(bits.slice(16),2);
+   if((id^check)===4095)return {code,id};
+  }
+ }
+ return null;
+}
+function target(i){
+ if(!i)return [5000,5000];
+ const n=((i-1)*37)%100;
+ return [950+n%10*900,3200+Math.floor(n/10)*400];
+}
+function progress(state,count,detail){
+ const region=$('probeLog');
+ region.hidden=false;region.dataset.state=state;
+ const title={active:'测量中',paused:'已暂停',done:'已完成'}[state];
+ set('probeTitle',title+' · '+count+' / 100');
+ $('progress').value=count;set('probeDetail',detail);
+}
+function guard(job){
+ if(job.cancel)throw Error(job.cancel);
+ if(!shown||closed||document.hidden||epoch!==job.epoch||shown.stream!==job.stream||
+    touch!==job.touch||shown.width!==job.w||shown.height!==job.h)
+  throw Error('连接或画面尺寸已变化');
+}
+function sameRun(job,mark){
+ return job&&mark.id===job.id&&job.stream===shown.stream&&job.touch===touch&&job.w===shown.width&&job.h===shown.height;
+}
+// Wait even through a partially drawn or compressed marker. A new tap always
+// needs a newer frame, exact page and step, and the expected BLE report count.
+async function waitFrame(job,end){
+ let reason='画面没有更新';
+ while(performance.now()<end){
+  guard(job);
+  const s=shown;
+  if(s.reports>job.reports)throw Error('检测到其他输入，已停止');
+  if(s.seq>job.seq&&available()&&s.queue===0&&s.age_ms>=0&&s.age_ms<1800&&performance.now()-s.checked<1800){
+   const mark=readMark();
+   if(mark){
+    if(mark.id!==job.id)throw Error('手机测试页已刷新');
+    if(mark.code===job.next&&s.reports===job.reports)return s;
+    if(mark.code!==job.next&&mark.code!==job.next-1)throw Error('手机进度变化，请核对测试页');
+    reason=mark.code===job.next?'蓝牙计数未同步':'手机尚未确认上一个触点';
+   }else reason='没有读到完整的测试彩条';
+  }else if(s.queue)reason='投屏仍有积压';
+  await sleep(35);
+ }
+ throw Error(reason);
+}
+async function testStep(job){
+ const deadline=performance.now()+6500;
+ for(;;){
+  const s=await waitFrame(job,deadline);
+  guard(job);
+  if(shown!==s||!available())continue;
+  const i=job.next;
+  job.count=Math.max(0,i-1);job.pending=false;
+  if(i===101)return false;
+  const [x,y]=target(i);
+  progress('active',job.count,i?'等待第 '+i+' 点 · Esc 暂停':'正在测量中心参考点');
+  job.seq=s.seq;
+  // Record an in-flight step before posting. Even a lost response can never
+  // cause a replay. Only an explicit pre-HID rejection reverses this advance.
+  job.next=i+1;job.reports=s.reports+3;job.pending=true;
+  try{
+   await postTap(s,x,y,0);
+  }catch(e){
+   const reject=e.response?.status===409?await e.response.json().catch(()=>null):null;
+   if(reject?.ok===false&&reject.sent===false&&reject.seq===s.seq){
+    job.next=i;job.reports=s.reports;job.pending=false;
+    if(['queue','frame','tick'].includes(reject.reason)){
+     progress('active',job.count,'上次请求未发出触摸，正在重新核对彩条');
+     if(performance.now()>=deadline)throw Error('投屏画面更新不稳定');
+     continue;
+    }
+    throw Error('连接或输入状态已变化，未点击');
+   }
+   // The phone might already have acted. Observe the next code only.
+   progress('active',job.count,'未收到完整回执，等待手机确认，不重复点击');
+  }
+  return true;
+ }
+}
+test.onclick=async()=>{
+ if(run){stopProbe();return}
+ const mark=available()?readMark():null;
+ if(!mark){
+  $('probeInfo').open=true;
+  progress('paused',checkpoint?.count||0,'请在 iPhone 用 Safari 打开或刷新测试页，竖屏投出两排彩条。');
+  return;
+ }
+ if(mark.code===101){
+  checkpoint=null;progress('done',100,'误差见手机测试页。刷新手机测试页可重新测量。');reflectTap();return;
+ }
+ const past=sameRun(checkpoint,mark)?checkpoint:null;
+ if(past&&(mark.code!==past.next||shown.reports!==past.reports)){
+  progress('paused',past.count,'手机尚未确认上一个触点，不会重复点击。请核对进度，必要时刷新手机测试页重新开始。');return;
+ }
+ if(mark.code!==0&&!past){
+  progress('paused',Math.max(0,mark.code-1),'找不到对应的测试记录。请刷新手机测试页重新开始。');return;
+ }
+ const next=mark.code,completed=Math.max(0,next-1);
+ const question=next?'从第 '+next+' 点继续，保留已测数据。':'将测量 1 个参考点和 100 个落点。';
+ if(!confirm('确认投屏和蓝牙来自同一台 iPhone，且当前为 Safari 100 点验证页。'+question+'请勿切换应用，按 Esc 暂停。'))return;
+ const job=run=checkpoint={id:mark.id,stream:shown.stream,epoch,touch,w:shown.width,h:shown.height,
+  reports:shown.reports,seq:shown.seq,next,count:completed,pending:false};
+ aim=true;controls(live);progress('active',completed,'正在核对手机画面');
+ try{
+  while(await testStep(job)){}
+  checkpoint=null;
+  progress('done',100,'手机已逐点确认，P95 和最大误差见测试页。');
+  tellTap('100 点已收到 · 误差见手机测试页',15000);
+ }catch(e){
+  const note=job.pending?'等待手机确认，未确认的点不会重发。':'保留页面，点「继续测试」可接着测。';
+  progress('paused',job.count,e.message+'。'+note);
+  tellTap('已暂停 · 请查看测试进度');
+ }finally{run=null;aim=false;controls(live)}
+};
+function interrupt(){down=null;stopProbe()}
+window.addEventListener('keydown',e=>{if(e.key==='Escape')interrupt()});
+window.addEventListener('pagehide',interrupt);
+window.addEventListener('resize',interrupt);
+start();
+</script>
+</html>

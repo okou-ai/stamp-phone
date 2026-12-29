@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Stamp · 落点验证</title>
+<style>
+*{box-sizing:border-box;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+body{margin:0;background:#102725;color:#f2f7ef;font:16px/1.55 system-ui,sans-serif;overflow:hidden;text-align:center}
+main{height:100dvh;display:grid;grid-template-rows:1fr 58px 1fr;align-items:center}
+section{padding:0 6vw}h1{font-size:24px;margin:10px 0}b{color:#ceff86;font-size:14px;letter-spacing:1px}
+p{margin:8px auto;max-width:30em;color:#d5e6dc}#bars{width:100vw;height:58px}#bars div{display:flex;height:29px}i{flex:1}
+#activity{display:block;height:8px;width:96px;margin:14px auto 0;border-radius:8px;background:#cfff91}
+#metric{font-size:26px;color:#ceff86;font-weight:650;font-variant-numeric:tabular-nums}
+small{color:#b2cbc2} [hidden]{display:none!important}
+</style>
+<main>
+<section><b>STAMP P4X　/　100 点验证</b>
+<h1 id="title">等待电脑开始</h1><p id="guide">竖屏投到 Stamp P4X，在电脑控制台点「测试 100 点」。测试时请保持此页打开，不要触碰屏幕。</p><span id="activity"></span></section>
+<div id="bars" aria-hidden="true"></div>
+<section><div id="metric">0 / 100</div><p id="info">先测中心参考点，再测 100 个位置。彩条用于确认每次触摸都到达本页。</p>
+<small id="detail">在电脑按 Esc 暂停。刷新本页会清空进度。</small></section>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const w=screen.width,h=screen.height,vw=innerWidth,vh=innerHeight;
+let index=0,offset=0,active=null,stopped=false,errors=[];
+function target(i){
+ if(!i)return [5000,5000];
+ const n=((i-1)*37)%100;
+ return [950+n%10*900,3200+Math.floor(n/10)*400];
+}
+// A page identifier for detecting reloads while a measurement is in progress.
+// It is visible on the mirror and has no authorization capability.
+const pageId=crypto.getRandomValues(new Uint16Array(1))[0]&4095;
+const inverse=bits=>Array.from(bits,x=>x==='1'?'0':'1').join('');
+const idBits=pageId.toString(2).padStart(12,'0');
+function stripe(bits){
+ const line=document.createElement('div');
+ for(const bit of bits){
+  const c=document.createElement('i');c.style.background=bit==='1'?'#00faff':'#ff00e8';line.append(c);
+ }
+ return line;
+}
+let progressAt=performance.now(),pulse=0;
+function paint(n){
+ const bits=n.toString(2).padStart(7,'0');
+ el('bars').replaceChildren(stripe('1011001'+bits+inverse(bits)+'0011010'),stripe('0110'+idBits+inverse(idBits)));
+ progressAt=performance.now();
+}
+// Keep a static Safari page producing observable frames while a check is
+// pending. This indicator never changes the acknowledged step.
+setInterval(()=>{
+ if(stopped||index===101||document.hidden)return;
+ el('activity').style.background=++pulse%2?'#347476':'#cfff91';
+ if(index>0&&!active&&performance.now()-progressAt>5200){
+  el('title').textContent='等待电脑继续';
+  el('guide').textContent='已保留进度。若电脑已暂停，请在控制台点「继续测试」。';
+ }
+},420);
+function stop(reason){
+ stopped=true;el('bars').replaceChildren();el('activity').hidden=true;
+ el('title').textContent='已停止';
+ el('guide').textContent=reason;
+ el('info').textContent='请先在电脑停止测试，检查设置后刷新本页。';
+}
+function valid(){
+ return !document.hidden&&w<h&&innerWidth===vw&&innerHeight===vh&&Math.abs(vw-w)<2&&
+  Math.abs((visualViewport?.scale??1)-1)<.01;
+}
+function input(e){
+ if(stopped||index>100)return;
+ e.preventDefault();
+ if(!valid()||e.pointerType!=='touch'||!e.isPrimary||!e.isTrusted)return stop('只接受竖屏、网页缩放 100% 下的单指触摸。');
+ if(e.type==='pointerdown'){
+  if(active)return stop('检测到额外触点。');
+  const [u,v]=target(index),x=w*u/10000,y=h*v/10000;
+  if(!index)offset=y-e.clientY;
+  const err=Math.hypot(e.clientX-x,e.clientY+offset-y);
+  if(!Number.isFinite(err)||err>4||offset< -2||offset>h-vh+3)return stop('收到的触点偏离目标。请检查屏幕方向和系统缩放。');
+  active={id:e.pointerId,x:e.clientX,y:e.clientY,err};
+ }else{
+  if(!active||e.pointerId!==active.id||Math.hypot(e.clientX-active.x,e.clientY-active.y)>3)return stop('抬起位置异常。');
+  if(index)errors.push(active.err);
+  active=null;index++;
+  el('title').textContent='正在测量';
+  el('guide').textContent='请勿切换应用或操作手机';
+  el('metric').textContent=errors.length+' / 100';
+  if(errors.length){
+   const sorted=[...errors].sort((a,b)=>a-b),p95=sorted[Math.ceil(.95*sorted.length)-1];
+   el('info').textContent='P95 '+p95.toFixed(2)+' pt · 最大 '+sorted.at(-1).toFixed(2)+' pt';
+   el('detail').textContent='纵向以中心点扣除 Safari 顶栏偏移 '+offset.toFixed(1)+' pt。结果反映相对落点误差。';
+   if(index===101){
+    el('activity').hidden=true;
+    el('title').textContent=p95<=1?'100 点完成':'100 点完成 · 偏差较大';
+    el('guide').textContent='100 次按下与抬起均已收到，重测请刷新。';
+   }
+  }
+  paint(index);
+ }
+}
+for(const type of ['pointerdown','pointerup'])addEventListener(type,input,{passive:false});
+addEventListener('pointercancel',()=>stop('触摸已取消。'));
+addEventListener('pagehide',()=>{if(index<101)stop('页面离开前台。')});
+addEventListener('visibilitychange',()=>{if(document.hidden&&index<101)stop('页面离开前台。')});
+addEventListener('resize',()=>{if(!valid()&&index<101)stop('屏幕或浏览器尺寸发生变化。')});
+if(valid())paint(0);else stop('请将手机竖放，Safari 页面缩放调回 100%，然后刷新。');
+</script></html>
